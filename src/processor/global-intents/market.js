@@ -427,7 +427,7 @@ module.exports = function({orders, userIntents, usersById, gameTime, roomObjects
 
         var dealCost = amount * order.price;
 
-        if(buyer.user && (!buyer.money || buyer.money < dealCost)) {
+        if(!buyer.money || buyer.money < dealCost) {
             return;
         }
 
@@ -463,7 +463,6 @@ module.exports = function({orders, userIntents, usersById, gameTime, roomObjects
 
         bulkUsers.inc(buyer, 'money', -dealCost);
         bulkUsers.inc(buyer, 'resources.' + order.resourceType, amount);
-        buyer.money -= dealCost;
 
         bulkUsersMoney.insert({
             date: new Date(),
