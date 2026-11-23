@@ -263,6 +263,9 @@ exports.makeMap = function(runtimeData, register, globals) {
         },
 
         getRoomLinearDistance(roomName1, roomName2, continuous) {
+            if(continuous) {
+                register.deprecated('Parameter `continuous` of `Game.map.getRoomLinearDistance` is deprecated and will be removed. No game mechanic uses the wrapped distance; terminal transfer costs use the distance without it.');
+            }
             return utils.calcRoomsDistance(roomName1, roomName2, continuous);
         },
 
