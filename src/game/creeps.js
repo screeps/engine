@@ -746,7 +746,8 @@ exports.make = function(_runtimeData, _intents, _register, _globals) {
             return C.ERR_NOT_ENOUGH_RESOURCES;
         }
         if(!target || !target.id || !register.structures[target.id] ||
-            !(target instanceof globals.Structure) && !(target instanceof globals.StructureSpawn)) {
+            !(target instanceof globals.Structure) && !(target instanceof globals.StructureSpawn) ||
+            !C.CONSTRUCTION_COST[target.structureType]) {
             register.assertTargetObject(target);
             return C.ERR_INVALID_TARGET;
         }
