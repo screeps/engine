@@ -16,7 +16,7 @@ module.exports = function(object, intent, {bulk, gameTime}) {
         return;
     }
 
-    var range = utils.calcRoomsDistance(object.room, intent.targetRoomName, true);
+    var range = utils.calcRoomsDistance(object.room, intent.targetRoomName);
     var cost = utils.calcTerminalEnergyCost(intent.amount, range);
 
     var effect = _.find(object.effects, {power: C.PWR_OPERATE_TERMINAL});

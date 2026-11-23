@@ -736,7 +736,7 @@ exports.make = function(_runtimeData, _intents, _register, _globals) {
         if(data(this.id).cooldownTime > runtimeData.time) {
             return C.ERR_TIRED;
         }
-        var range = utils.calcRoomsDistance(data(this.id).room, targetRoomName, true);
+        var range = utils.calcRoomsDistance(data(this.id).room, targetRoomName);
         var cost = utils.calcTerminalEnergyCost(amount,range);
         if(resourceType != C.RESOURCE_ENERGY && data(this.id).store.energy < cost ||
         resourceType == C.RESOURCE_ENERGY && data(this.id).store.energy < amount + cost) {

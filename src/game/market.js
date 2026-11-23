@@ -29,7 +29,7 @@ exports.make = function(runtimeData, intents, register) {
     var market = {
 
         calcTransactionCost: register.wrapFn(function(amount, roomName1, roomName2) {
-            var distance = utils.calcRoomsDistance(roomName1, roomName2, true);
+            var distance = utils.calcRoomsDistance(roomName1, roomName2);
             return utils.calcTerminalEnergyCost(amount, distance);
         }),
 

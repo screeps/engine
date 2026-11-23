@@ -31,7 +31,7 @@ module.exports = function({orders, userIntents, usersById, gameTime, roomObjects
             return;
         }
 
-        var range = utils.calcRoomsDistance(fromTerminal.room, toTerminal.room, true);
+        var range = utils.calcRoomsDistance(fromTerminal.room, toTerminal.room);
         var transferCost = utils.calcTerminalEnergyCost(amount,range);
 
         var effect = _.find(transferFeeTerminal.effects, {power: C.PWR_OPERATE_TERMINAL});
@@ -286,7 +286,7 @@ module.exports = function({orders, userIntents, usersById, gameTime, roomObjects
         });
     }
 
-    terminalDeals.sort((a,b) => utils.calcRoomsDistance(a.targetRoomName, ordersById[a.orderId].roomName, true) - utils.calcRoomsDistance(b.targetRoomName, ordersById[b.orderId].roomName, true))
+    terminalDeals.sort((a,b) => utils.calcRoomsDistance(a.targetRoomName, ordersById[a.orderId].roomName) - utils.calcRoomsDistance(b.targetRoomName, ordersById[b.orderId].roomName))
 
     terminalDeals.forEach(deal => {
         var order = ordersById[deal.orderId],
