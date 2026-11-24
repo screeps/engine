@@ -82,6 +82,12 @@ exports.make = function(_runtimeData, _intents, _register, _globals) {
             return C.ERR_BUSY;
         }
 
+        const structure = data(this.id);
+        if(!C.CONSTRUCTION_COST[structure.type] ||
+            (structure.type == C.STRUCTURE_WALL && structure.decayTime && !structure.user)) {
+            return C.ERR_INVALID_TARGET;
+        }
+
         intents.pushByName('room', 'destroyStructure', {roomName: this.room.name, id: this.id});
         return C.OK;
     });
