@@ -29,6 +29,10 @@ exports.constants = {
     ],
     LAB_MINERAL_CAPACITY: 3000,
     EVENT_EXIT: 10,
+    EVENT_ATTACK_TYPE_NUKE: 6,
+    NUKE_DAMAGE: {0: 10000000, 2: 5000000},
+    TOMBSTONE_DECAY_POWER_CREEP: 500,
+    POWER_CREEP_SPAWN_COOLDOWN: 8 * 3600 * 1000,
     EVENT_TRANSFER: 12,
     OBSTACLE_OBJECT_TYPES: [
         'spawn', 'creep', 'powerCreep', 'source', 'mineral', 'deposit',

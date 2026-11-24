@@ -5,6 +5,17 @@ var _ = require('lodash'),
 
 module.exports = function(object, {roomObjects, bulkObjects, bulkUsersPowerCreeps, gameTime}) {
 
+    bulkObjects.remove(object._id);
+
+    bulkUsersPowerCreeps.update(object._id, {
+        shard: null,
+        spawnCooldownTime: Date.now() + C.POWER_CREEP_SPAWN_COOLDOWN
+    });
+
+    if(object.killedByNuke) {
+        return;
+    }
+
     let tombstone = {
         type: 'tombstone',
         room: object.room,
@@ -49,11 +60,4 @@ module.exports = function(object, {roomObjects, bulkObjects, bulkUsersPowerCreep
     }
 
     bulkObjects.insert(tombstone);
-
-    bulkObjects.remove(object._id);
-
-    bulkUsersPowerCreeps.update(object._id, {
-        shard: null,
-        spawnCooldownTime: Date.now() + C.POWER_CREEP_SPAWN_COOLDOWN
-    });
 };

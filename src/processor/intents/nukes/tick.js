@@ -23,7 +23,7 @@ module.exports = function(object, scope) {
                 require('../creeps/_die')(target, 0, true, scope, C.EVENT_ATTACK_TYPE_NUKE);
             }
             if (target.type == 'powerCreep') {
-                bulk.update(target, {hits: 0});
+                bulk.update(target, {hits: 0, killedByNuke: true});
             }
             if(target.type == 'constructionSite' || target.type == 'energy' || target.type == 'tombstone' || target.type == 'ruin') {
                 bulk.remove(target._id);
