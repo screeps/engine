@@ -13,7 +13,9 @@ module.exports = () => {
             return;
         }
 
-        var [gameTime,creeps,accessibleRooms,roomObjects,{orders,users,userPowerCreeps,userIntents,shardName}={}] = data;
+        var [gameTime,creeps,accessibleRooms,roomObjects,
+            {orders,users,userPowerCreeps,userIntents,shardName}={},
+            terminalConnectivity] = data;
 
         var bulkObjects = driver.bulkObjectsWrite(),
             bulkRooms = driver.bulkRoomsWrite(),
@@ -46,7 +48,7 @@ module.exports = () => {
             bulkObjects, bulkUsers, bulkUsersPowerCreeps, shardName});
 
         marketProcessor({orders, userIntents, usersById, gameTime, roomObjectsByType, bulkObjects, bulkUsers, bulkTransactions,
-            bulkUsersMoney, bulkUsersResources, bulkMarketOrders, bulkMarketIntershardOrders});
+            bulkUsersMoney, bulkUsersResources, bulkMarketOrders, bulkMarketIntershardOrders, terminalConnectivity});
 
         return q.all([
             bulkObjects.execute(),

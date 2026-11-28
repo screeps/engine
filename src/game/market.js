@@ -1,14 +1,22 @@
 var _ = require('lodash'),
     utils = require('../utils'),
+    terminalNetwork = require('../terminal-network'),
     driver = utils.getRuntimeDriver(),
     C = driver.constants,
     util = require('util');
 
 
+const MAX_DEALS_PER_TICK = 10;
+
 exports.make = function(runtimeData, intents, register) {
 
     var ordersCreatedDuringTick = 0, cachedOrders = {}, cachedHistory = {},
         _incomingTransactions, _outgoingTransactions, _orders;
+
+    function dealsQueued() {
+        const list = intents.list && intents.list.global && intents.list.global.deal;
+        return list ? list.length : 0;
+    }
 
     function _getOrders(resourceType) {
         if(!resourceType) {
@@ -33,9 +41,14 @@ exports.make = function(runtimeData, intents, register) {
             return utils.calcTerminalEnergyCost(amount, distance);
         }),
 
-        getAllOrders: register.wrapFn(function(filter) {
-            var orders = _getOrders(filter && filter.resourceType);
-            return _.filter(orders, filter);
+        getAllOrders: register.wrapFn(function(filter, roomName) {
+            var orders = _.filter(_getOrders(filter && filter.resourceType), filter);
+            if(roomName === undefined || roomName === null) {
+                return orders;
+            }
+            // Room-resource orders that a terminal in the origin room could deal this tick.
+            var connected = terminalNetwork.connectionsFrom(runtimeData.terminalConnectivity, roomName);
+            return _.filter(orders, order => _.contains(C.INTERSHARD_RESOURCES, order.resourceType) || connected(order.roomName));
         }),
 
         getHistory: register.wrapFn(function(resourceType) {
@@ -146,7 +159,16 @@ exports.make = function(runtimeData, intents, register) {
                 return C.ERR_NOT_ENOUGH_RESOURCES;
             }
 
-            if(!intents.pushByName('global', 'deal', {orderId, targetRoomName, amount}, 10)) {
+            if(!_.contains(C.INTERSHARD_RESOURCES, order.resourceType)) {
+                if(dealsQueued() >= MAX_DEALS_PER_TICK) {
+                    return C.ERR_FULL;
+                }
+                if(!terminalNetwork.isConnected(runtimeData.terminalConnectivity, targetRoomName, order.roomName)) {
+                    return C.ERR_NO_PATH;
+                }
+            }
+
+            if(!intents.pushByName('global', 'deal', {orderId, targetRoomName, amount}, MAX_DEALS_PER_TICK)) {
                 return C.ERR_FULL;
             }
             return C.OK;

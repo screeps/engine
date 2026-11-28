@@ -1,4 +1,5 @@
 var utils = require('../utils'),
+    terminalNetwork = require('../terminal-network'),
     driver = utils.getRuntimeDriver(),
     C = driver.constants,
     _ = require('lodash'),
@@ -271,6 +272,10 @@ exports.makeMap = function(runtimeData, register, globals) {
 
         getWorldSize() {
             return driver.getWorldSize();
+        },
+
+        hasTerminalConnection(roomName1, roomName2) {
+            return terminalNetwork.isConnected(runtimeData.terminalConnectivity, roomName1, roomName2);
         },
     };
 

@@ -25,6 +25,12 @@ function loop() {
 
     driver.notifyTickStarted()
         .then(() => {
+            // Cache the tick-start grid for the global phase before rooms can change.
+            stage = 'terminalConnectivity';
+            driver.config.emit('mainLoopStage',stage);
+            return q.when(driver.getGameTime()).then(gameTime => driver.getTerminalGrid(gameTime));
+        })
+        .then(() => {
             stage = 'getUsers';
             driver.config.emit('mainLoopStage',stage);
             return driver.getAllUsers();

@@ -1,12 +1,13 @@
 var q = require('q'),
     _ = require('lodash'),
     utils = require('../../utils'),
+    terminalNetwork = require('../../terminal-network'),
     driver = utils.getDriver(),
     C = driver.constants;
 
 module.exports = function({orders, userIntents, usersById, gameTime, roomObjectsByType, bulkObjects,
                               bulkUsers, bulkTransactions, bulkUsersMoney, bulkUsersResources,
-                              bulkMarketOrders, bulkMarketIntershardOrders}) {
+                              bulkMarketOrders, bulkMarketIntershardOrders, terminalConnectivity}) {
 
     var terminals = roomObjectsByType.terminal;
 
@@ -17,6 +18,9 @@ module.exports = function({orders, userIntents, usersById, gameTime, roomObjects
         additionalFields = additionalFields || {};
 
         if(!fromTerminal || !toTerminal || !transferFeeTerminal) {
+            return false;
+        }
+        if(!terminalNetwork.isConnected(terminalConnectivity, fromTerminal.room, toTerminal.room)) {
             return false;
         }
         if(fromTerminal.user && (!fromTerminal.store || !fromTerminal.store[resourceType] || fromTerminal.store[resourceType] < amount)) {

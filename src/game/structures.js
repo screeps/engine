@@ -1,5 +1,6 @@
 var utils = require('./../utils'),
     rooms = require('./rooms'),
+    terminalNetwork = require('../terminal-network'),
     driver = utils.getRuntimeDriver(),
     C = driver.constants,
     _ = require('lodash');
@@ -745,6 +746,9 @@ exports.make = function(_runtimeData, _intents, _register, _globals) {
         if(description && (!_.isString(description) || description.length > 100)) {
             return C.ERR_INVALID_ARGS;
         }
+        if(!terminalNetwork.isConnected(runtimeData.terminalConnectivity, data(this.id).room, targetRoomName)) {
+            return C.ERR_NO_PATH;
+        }
 
         intents.set(this.id, 'send', {resourceType, amount, targetRoomName, description});
         return C.OK;
@@ -814,7 +818,8 @@ exports.make = function(_runtimeData, _intents, _register, _globals) {
             return C.ERR_NOT_OWNER;
         }
         if(!target || !target.id || !register.structures[target.id] ||
-        !(target instanceof globals.Structure) && !(target instanceof globals.StructureSpawn)) {
+            !(target instanceof globals.Structure) && !(target instanceof globals.StructureSpawn) ||
+            !C.CONSTRUCTION_COST[target.structureType]) {
             register.assertTargetObject(target);
             return C.ERR_INVALID_TARGET;
         }
@@ -1494,4 +1499,21 @@ exports.make = function(_runtimeData, _intents, _register, _globals) {
     });
 
     Object.defineProperty(globals, 'StructureInvaderCore', {enumerable: true, value: StructureInvaderCore});
+
+    /**
+     * StructureTerminalNode
+     * @param id
+     * @constructor
+     */
+    const StructureTerminalNode = register.wrapFn(function (id) {
+        Structure.call(this, id);
+    });
+    StructureTerminalNode.prototype = Object.create(Structure.prototype);
+    StructureTerminalNode.prototype.constructor = StructureTerminalNode;
+
+    StructureTerminalNode.prototype.isActive = register.wrapFn(function() {
+        return !!data(this.id).active;
+    });
+
+    Object.defineProperty(globals, 'StructureTerminalNode', {enumerable: true, value: StructureTerminalNode});
 };

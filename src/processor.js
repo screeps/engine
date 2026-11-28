@@ -25,10 +25,10 @@ function processRoom(roomId, {intents, roomObjects, users, roomTerrain, gameTime
             hasNewbieWalls = false,
             stats = driver.getRoomStatsUpdater(roomId),
             objectsToHistory = {},
-            roomSpawns = [], roomExtensions = [], roomNukes = [], keepers = [], invaders = [], invaderCore = null,
+            roomSpawns = [], roomExtensions = [], roomNukes = [], roomTerminalNodes = [], keepers = [], invaders = [], invaderCore = null,
             oldRoomInfo = _.clone(roomInfo);
 
-        let activateRoom = false;
+        let activateRoom = false, hasTerminalNodeRuin = false;
 
         var terrainItem = roomTerrain[_.findKey(roomTerrain)];
         if (terrainItem.terrain) {
@@ -132,6 +132,13 @@ function processRoom(roomId, {intents, roomObjects, users, roomTerrain, gameTime
                 activateRoom = true;
                 roomNukes.push(object);
             }
+            if(object.type == C.STRUCTURE_TERMINAL_NODE) {
+                roomTerminalNodes.push(object);
+            }
+            if(object.type == 'ruin' && object.structure && object.structure.type == C.STRUCTURE_TERMINAL_NODE) {
+                hasTerminalNodeRuin = true;
+                activateRoom = true;
+            }
             if(object.type == 'tombstone') {
                 activateRoom = true;
             }
@@ -169,6 +176,11 @@ function processRoom(roomId, {intents, roomObjects, users, roomTerrain, gameTime
             driver.config.emit('processObject',object, roomObjects, roomTerrain, gameTime, roomInfo, bulk, bulkUsers);
 
         });
+
+        if(!roomTerminalNodes.length && !hasTerminalNodeRuin && /^[WE]\d+[NS]\d+$/.test(roomId)) {
+            require('./processor/intents/terminal-nodes/respawn')(roomId, scope);
+            activateRoom = true;
+        }
 
         intents = intents || { users: {} };
         driver.pathFinder.make({ RoomPosition: fakeRuntime.RoomPosition });
@@ -481,6 +493,13 @@ function processRoom(roomId, {intents, roomObjects, users, roomTerrain, gameTime
             }
             driver.config.emit('postProcessObject', object, roomObjects, roomTerrain, gameTime, roomInfo, bulk, bulkUsers, eventLog, mapView);
         });
+
+        // Repair surviving nodes after nuke impacts. A destroyed node needs another room tick.
+        for(const node of roomTerminalNodes) {
+            if(!roomObjects[node._id] || require('./processor/intents/terminal-nodes/tick')(node, scope)) {
+                activateRoom = true;
+            }
+        }
 
         /*for(var user in userVisibility) {
             resultPromises.push(core.setUserRoomVisibility(user, roomId));

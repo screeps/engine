@@ -247,7 +247,8 @@
             nuker: globals.StructureNuker,
             portal: globals.StructurePortal,
             factory: globals.StructureFactory,
-            invaderCore: globals.StructureInvaderCore
+            invaderCore: globals.StructureInvaderCore,
+            terminalNode: globals.StructureTerminalNode
         };
 
         var c = {};
