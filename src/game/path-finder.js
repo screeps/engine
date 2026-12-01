@@ -68,9 +68,8 @@ exports.make = function(runtimeData, intents, register, globals) {
             enumerable: true,
             value: register.wrapFn(function (isActive) {
                 if (!isActive) {
-                    register.deprecated('`PathFinder.use` is considered deprecated and will be removed soon.');
+                    register.deprecated('`PathFinder.use` is deprecated and has no effect. The legacy pathfinder has been removed.');
                 }
-                register._useNewPathFinder = !!isActive;
             })
         }
     });
