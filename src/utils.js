@@ -692,7 +692,8 @@ exports.calcReward = function(resourceDensities, targetDensity, itemsLimit) {
         result[i] = Math.max(0, Math.round(Math.random() * (targetDensity - currentDensity) / densities[order[i]]));
         currentDensity += result[i] * densities[order[i]];
     }
-    result[order.length - 1] = Math.max(0, Math.round((targetDensity - currentDensity) / densities[order.length - 1]));
+    const last = order.length - 1;
+    result[last] = Math.max(0, Math.round((targetDensity - currentDensity) / densities[order[last]]));
 
     return _.object(order.map(i => resources[i]), result);
 };
