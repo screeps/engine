@@ -5,7 +5,12 @@ let utils = require('../utils');
 let driver = utils.getRuntimeDriver();
 let C = driver.constants;
 
-exports.make = function(runtimeData, intents, register, globals) {
+let register, globals;
+
+exports.make = function(_runtimeData, _intents, _register, _globals) {
+
+    register = _register;
+    globals = _globals;
 
     driver.pathFinder.make(globals);
 
