@@ -37,7 +37,7 @@ exports.make = function(_runtimeData, _intents, _register, _globals) {
     });
 
     CostMatrix.prototype.clone = register.wrapFn(function() {
-        var newMatrix = new CostMatrix;
+        const newMatrix = Object.create(CostMatrix.prototype);
         newMatrix._bits = new Uint8Array(this._bits);
         return newMatrix;
     });
