@@ -5,27 +5,7 @@ var _ = require('lodash'),
     movement = require('../movement');
 
 function _applyDamage(object, damage) {
-
-    let damageReduce = 0, damageEffective = damage;
-
-    if(_.any(object.body, i => !!i.boost)) {
-        for(let i=0; i<object.body.length; i++) {
-            if(damageEffective <= 0) {
-                break;
-            }
-            let bodyPart = object.body[i], damageRatio = 1;
-            if(bodyPart.boost && C.BOOSTS[bodyPart.type][bodyPart.boost] && C.BOOSTS[bodyPart.type][bodyPart.boost].damage) {
-                damageRatio = C.BOOSTS[bodyPart.type][bodyPart.boost].damage;
-            }
-            let bodyPartHitsEffective = bodyPart.hits / damageRatio;
-            damageReduce += Math.min(bodyPartHitsEffective, damageEffective) * (1 - damageRatio);
-            damageEffective -= Math.min(bodyPartHitsEffective, damageEffective);
-        }
-    }
-
-    damage -= Math.round(damageReduce);
-
-    object.hits -= damage;
+    object.hits -= utils.calcBodyDamage(object.body, damage);
 }
 
 module.exports = function(object, scope) {

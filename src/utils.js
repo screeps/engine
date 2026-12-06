@@ -635,6 +635,31 @@ exports.calcBodyEffectiveness = function(body, bodyPartType, methodName, basePow
     return power;
 };
 
+/**
+ * Returns the amount of hits a creep body actually loses from `damage`,
+ * after boosted parts (TOUGH) absorb their share in body order.
+ */
+exports.calcBodyDamage = function(body, damage) {
+    let damageReduce = 0, damageEffective = damage;
+
+    if(_.any(body, i => !!i.boost)) {
+        for(let i=0; i<body.length; i++) {
+            if(damageEffective <= 0) {
+                break;
+            }
+            let bodyPart = body[i], damageRatio = 1;
+            if(bodyPart.boost && C.BOOSTS[bodyPart.type][bodyPart.boost] && C.BOOSTS[bodyPart.type][bodyPart.boost].damage) {
+                damageRatio = C.BOOSTS[bodyPart.type][bodyPart.boost].damage;
+            }
+            let bodyPartHitsEffective = bodyPart.hits / damageRatio;
+            damageReduce += Math.min(bodyPartHitsEffective, damageEffective) * (1 - damageRatio);
+            damageEffective -= Math.min(bodyPartHitsEffective, damageEffective);
+        }
+    }
+
+    return damage - Math.round(damageReduce);
+};
+
 exports.dist = function(a, b) {
     if(a.pos) a = a.pos;
     if(b.pos) b = b.pos;
