@@ -4,7 +4,8 @@ const _ = require('lodash'),
     C = driver.constants,
     strongholds = driver.strongholds,
     defence = require('./defence'),
-    creeps = require('./creeps');
+    creeps = require('./creeps'),
+    targeting = require('./targeting');
 
 const towerRefillChance = [0,0.01,0.1,0.3,1,1];
 
@@ -237,67 +238,6 @@ const focusClosest = function focusClosest(context) {
     return true;
 };
 
-const focusMax = function focusMax(context) {
-    const {intents, defenders, hostiles, towers, gameTime} = context;
-
-    if(!_.some(hostiles)) {
-        return false;
-    }
-
-    const activeTowers = _.filter(towers, t => t.store.energy >= C.TOWER_ENERGY_COST);
-    const target = _.max(hostiles, creep => {
-        let damage = _.sum(activeTowers, tower => {
-            let r = utils.dist(creep, tower);
-            let amount = C.TOWER_POWER_ATTACK;
-            if(r > C.TOWER_OPTIMAL_RANGE) {
-                if(r > C.TOWER_FALLOFF_RANGE) {
-                    r = C.TOWER_FALLOFF_RANGE;
-                }
-                amount -= amount * C.TOWER_FALLOFF * (r - C.TOWER_OPTIMAL_RANGE) / (C.TOWER_FALLOFF_RANGE - C.TOWER_OPTIMAL_RANGE);
-            }
-            [C.PWR_OPERATE_TOWER, C.PWR_DISRUPT_TOWER].forEach(power => {
-                const effect = _.find(tower.effects, {power});
-                if(effect && effect.endTime > gameTime) {
-                    amount *= C.POWER_INFO[power].effect[effect.level-1];
-                }
-            });
-            return Math.floor(amount);
-        });
-        damage += _.sum(defenders, defender => {
-            let d = 0;
-            if((range(defender, creep) <= 3) && _.some(defender.body, {type: C.RANGED_ATTACK})) {
-                d += utils.calcBodyEffectiveness(defender.body, C.RANGED_ATTACK, 'rangedAttack', C.RANGED_ATTACK_POWER);
-            }
-            if((range(defender, creep) <= 1) && _.some(defender.body, {type: C.ATTACK})) {
-                d += utils.calcBodyEffectiveness(defender.body, C.ATTACK, 'attack', C.ATTACK_POWER);
-            }
-            return d;
-        });
-
-        return damage;
-    });
-
-    const meleesNear = _.filter(defenders, d => (range(d, target) == 1) && _.some(d.body, {type: C.ATTACK}));
-    for(let melee of meleesNear) {
-        intents.set(melee._id, 'attack', {id: target._id, x: target.x, y: target.y});
-    }
-
-    const rangersInRange = _.filter(defenders, d => (range(d, target) <= 3) && _.some(d.body, {type: C.RANGED_ATTACK}));
-    for(let r of rangersInRange) {
-        if(range(r,target) == 1) {
-            intents.set(r._id, 'rangedMassAttack', {});
-        } else {
-            intents.set(r._id, 'rangedAttack', {id: target._id});
-        }
-    }
-
-    for(let t of activeTowers) {
-        intents.set(t._id, 'attack', {id: target._id});
-    }
-
-    return true;
-};
-
 const maintainCreep = function maintainCreep(name, setup, context, behavior) {
     const {core, intents, defenders} = context;
     const creep = _.find(defenders, {name});
@@ -438,6 +378,7 @@ module.exports = {
             handleController(context);
             refillTowers(context) || refillCreeps(context);
 
+            context.hostiles = _.filter(context.hostiles, targeting.isDangerous);
 
             const { core, bulk } = context;
             if(!core.population) {
@@ -457,11 +398,13 @@ module.exports = {
             maintainPopulation(context);
 
             towersMaintenance(context);
-            focusMax(context);
+            targeting.focus(context);
         },
         'bunker5': function(context) {
             handleController(context);
             refillTowers(context) || refillCreeps(context);
+
+            context.hostiles = _.filter(context.hostiles, targeting.isDangerous);
 
             const { core, bulk } = context;
             if(!core.population) {
@@ -486,7 +429,7 @@ module.exports = {
             maintainPopulation(context);
 
             towersMaintenance(context);
-            focusMax(context);
+            targeting.focus(context);
         },
     }
 };
