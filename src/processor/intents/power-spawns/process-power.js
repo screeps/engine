@@ -19,7 +19,7 @@ module.exports = function(object, intent, {roomObjects, bulk, bulkUsers, roomCon
         amount = Math.min(object.store.power, amount + C.POWER_INFO[C.PWR_OPERATE_POWER].effect[effect.level-1]);
     }
 
-    if(object.store.power < amount || object.store.energy < amount * C.POWER_SPAWN_ENERGY_RATIO) {
+    if(!(object.store.power >= amount) || !(object.store.energy >= amount * C.POWER_SPAWN_ENERGY_RATIO)) {
         return;
     }
 

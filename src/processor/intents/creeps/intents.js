@@ -23,9 +23,13 @@ function checkPriorities(intents, name) {
 }
 
 module.exports = function(object, objectIntents, scope) {
-    creepActions.forEach(name => {
+    for(const name of creepActions) {
+        // the creep is already dead (e.g. suicide), its remaining actions must not be processed
+        if(!scope.roomObjects[object._id]) {
+            return;
+        }
         if(checkPriorities(objectIntents, name)) {
             modules[name](object, objectIntents[name], scope);
         }
-    });
+    }
 };

@@ -12,14 +12,14 @@ module.exports = function(object, intent, {roomObjects, bulk, roomController, ga
     var emptySpace = object.storeCapacity - utils.calcResources(object);
     var amount = Math.min(intent.amount, emptySpace);
 
-    if(!object || object.spawning || !object.storeCapacity || amount < 0) {
+    if(!object || object.spawning || !object.storeCapacity || !(amount > 0)) {
         return;
     }
     if(roomController && roomController.user != object.user && roomController.safeMode > gameTime) {
         return;
     }
     var target = roomObjects[intent.id];
-    if(!target) {
+    if(!target || !target.store) {
         return;
     }
     if(object.user != target.user && _.any(roomObjects, i => i.type == C.STRUCTURE_RAMPART && i.user != object.user && !i.isPublic && i.x == target.x && i.y == target.y)) {
@@ -40,9 +40,11 @@ module.exports = function(object, intent, {roomObjects, bulk, roomController, ga
         }
     }
 
-    if(amount > target.store[intent.resourceType]) {
-        amount = target.store[intent.resourceType];
+    var available = target.store[intent.resourceType] || 0;
+    if(!(available > 0)) {
+        return;
     }
+    amount = Math.min(amount, available);
 
     object.store[intent.resourceType] = (object.store[intent.resourceType]||0) + amount;
     bulk.update(object, {store:{[intent.resourceType]: object.store[intent.resourceType]}});

@@ -9,7 +9,7 @@ module.exports = function(object, intent, {roomObjects, bulk, roomController, ev
         return;
     }
 
-    if(!object.store || object.store.energy < intent.amount || intent.amount < 0) {
+    if(!object.store || !(object.store.energy >= intent.amount) || !(intent.amount >= 0)) {
         return;
     }
 

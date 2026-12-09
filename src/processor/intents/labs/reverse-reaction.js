@@ -26,18 +26,20 @@ module.exports = function(object, intent, scope) {
     }
 
     const lab1 = roomObjects[intent.lab1];
+    if(!lab1 || lab1.type != 'lab') {
+        return;
+    }
     const lab1MineralType = _(lab1.store).keys().filter(k => k != C.RESOURCE_ENERGY && lab1.store[k]).first();
-    if(!lab1 ||
-        lab1.type != 'lab' ||
-        !!lab1MineralType && ((lab1.store[lab1MineralType] + reactionAmount) > lab1.storeCapacityResource[lab1MineralType])) {
+    if(!!lab1MineralType && ((lab1.store[lab1MineralType] + reactionAmount) > lab1.storeCapacityResource[lab1MineralType])) {
         return;
     }
 
     const lab2 = roomObjects[intent.lab2];
+    if(!lab2 || lab2.type != 'lab') {
+        return;
+    }
     const lab2MineralType = _(lab2.store).keys().filter(k => k != C.RESOURCE_ENERGY && lab2.store[k]).first();
-    if(!lab2 ||
-        lab2.type != 'lab' ||
-        !!lab2MineralType && ((lab2.store[lab2MineralType] + reactionAmount) > lab2.storeCapacityResource[lab2MineralType])) {
+    if(!!lab2MineralType && ((lab2.store[lab2MineralType] + reactionAmount) > lab2.storeCapacityResource[lab2MineralType])) {
         return;
     }
 

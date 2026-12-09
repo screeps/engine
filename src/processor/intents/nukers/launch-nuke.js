@@ -10,7 +10,7 @@ module.exports = function(object, intent, {roomObjects, bulk, roomController, ga
     if(!utils.checkStructureAgainstController(object, roomObjects, roomController)) {
         return;
     }
-    if(object.store.G < object.storeCapacityResource.G || object.store.energy < object.storeCapacityResource.energy) {
+    if(!(object.store.G >= object.storeCapacityResource.G) || !(object.store.energy >= object.storeCapacityResource.energy)) {
         return;
     }
     if(object.cooldownTime > gameTime) {

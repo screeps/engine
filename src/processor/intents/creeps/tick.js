@@ -77,7 +77,7 @@ module.exports = function(object, scope) {
             eventLog.push({event: C.EVENT_EXIT, objectId: object._id, data: {room, x, y}});
         }
 
-        if(object.ageTime) { // since NPC creeps may appear right on portals without `ageTime` defined at the first tick
+        if(object.ageTime) {
             var portal = _.find(roomObjects, i => i.type == 'portal' && i.x == object.x && i.y == object.y);
             if (portal) {
                 bulk.update(object, {interRoom: portal.destination});
@@ -92,6 +92,7 @@ module.exports = function(object, scope) {
 
             if(gameTime >= object.ageTime-1) {
                 require('./_die')(object, undefined, false, scope);
+                return;
             }
         }
 
@@ -109,10 +110,12 @@ module.exports = function(object, scope) {
 
     if(_.isNaN(object.hits) || object.hits <= 0) {
         require('./_die')(object, undefined, true, scope);
+        return;
     }
 
     if(object.userSummoned && _.any(roomObjects, i => i.type == 'creep' && i.user != '2' && i.user != roomController.user)) {
         require('./_die')(object, undefined, false, scope);
+        return;
     }
 
     let oldHits = object.hits;
