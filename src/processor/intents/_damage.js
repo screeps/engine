@@ -5,7 +5,7 @@ var _ = require('lodash'),
 
 module.exports = function(object, target, damage, attackType, scope) {
 
-    const {roomObjects, bulk, roomController, gameTime, roomInfo, eventLog} = scope;
+    const {roomObjects, bulk, roomController, gameTime, roomInfo, eventLog, stats} = scope;
 
     if(!target._id || !target.hits) {
         return;
@@ -74,12 +74,23 @@ module.exports = function(object, target, damage, attackType, scope) {
         target.actionLog.attacked = {x: object.x, y: object.y};
     }
 
+    const isPvp = object.user && target.user && object.user != target.user &&
+        object.user != '2' && object.user != '3' && target.user != '2' && target.user != '3';
+
     if(object.user != '2' && object.user != '3') {
         if (target.notifyWhenAttacked) {
             utils.sendAttackingNotification(target, roomController);
         }
-        if (roomInfo && object.user && target.user && object.user != target.user && target.user != '2' && target.user != '3') {
+        if (roomInfo && isPvp) {
             roomInfo.lastPvpTime = gameTime;
+        }
+    }
+
+    // Nominal damage, counted before TOUGH reduction and same-tick healing.
+    if(isPvp && stats) {
+        stats.inc('pvpDamage', object.user, damage);
+        if(attackBackPower) {
+            stats.inc('pvpDamage', target.user, attackBackPower);
         }
     }
 
