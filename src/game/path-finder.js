@@ -82,3 +82,7 @@ exports.make = function(_runtimeData, _intents, _register, _globals) {
     Object.defineProperty(globals, 'PathFinder', {enumerable: true, value: PathFinder});
 
 };
+
+exports.clear = function() {
+    register = globals = null;
+};
