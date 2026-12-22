@@ -11,7 +11,8 @@ module.exports = function(object, {roomObjects, roomObjectsByType, bulkObjects, 
 
     bulkUsersPowerCreeps.update(object._id, {
         shard: null,
-        spawnCooldownTime: Date.now() + C.POWER_CREEP_SPAWN_COOLDOWN
+        spawnCooldownTime: Date.now() + C.POWER_CREEP_SPAWN_COOLDOWN,
+        ageTime: undefined,
     });
 
     if(object.killedByNuke) {
