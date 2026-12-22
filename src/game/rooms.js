@@ -1056,7 +1056,7 @@ exports.makePos = function(_register) {
             if(i.pos) {
                 i = i.pos;
             }
-            return {range: 1, pos: i};
+            return {range: opts.range || 1, pos: i};
         });
 
         if(opts.avoid) {
