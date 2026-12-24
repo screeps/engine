@@ -35,6 +35,52 @@
         }
     }
 
+    var spatialPool = objectCreate(null);
+
+    function acquireSpatialArray(roomName, type) {
+        var roomPool = spatialPool[roomName];
+        if(!roomPool) {
+            roomPool = spatialPool[roomName] = {arrays: {}, dirty: {}};
+        }
+        var spatial = roomPool.arrays[type];
+        if(spatial) {
+            clearSpatialArray(roomPool, type);
+            return spatial;
+        }
+        roomPool.arrays[type] = new Array(2500);
+        roomPool.dirty[type] = [];
+        return roomPool.arrays[type];
+    }
+
+    function markSpatialIndex(roomName, type, index) {
+        spatialPool[roomName].dirty[type].push(index);
+    }
+
+    function clearSpatialArray(roomPool, type) {
+        var spatial = roomPool.arrays[type];
+        var dirty = roomPool.dirty[type];
+        for(var i = 0; i < dirty.length; i++) {
+            spatial[dirty[i]] = undefined;
+        }
+        dirty.length = 0;
+    }
+
+    function dropUnusedSpatialRooms(byRoom) {
+        for(var roomName in spatialPool) {
+            if(!byRoom[roomName]) {
+                delete spatialPool[roomName];
+                continue;
+            }
+            var roomPool = spatialPool[roomName];
+            var roomSpatial = byRoom[roomName].spatial;
+            for(var type in roomPool.arrays) {
+                if(!roomSpatial || !roomSpatial[type]) {
+                    clearSpatialArray(roomPool, type);
+                }
+            }
+        }
+    }
+
     function addObjectToRegister(register, type, objectInstance, objectRaw) {
         register[type][objectInstance.id] = objectInstance;
         register.byRoom[objectRaw.room][type][objectInstance.id] = objectInstance;
@@ -44,11 +90,12 @@
         }
         let spatial = roomSpatial[type];
         if(!spatial) {
-            spatial = roomSpatial[type] = new Array(2500);
+            spatial = roomSpatial[type] = acquireSpatialArray(objectRaw.room, type);
         }
         let index = objectRaw.x * 50 + objectRaw.y;
         if (spatial[index] === undefined) {
             spatial[index] = [ objectInstance ];
+            markSpatialIndex(objectRaw.room, type, index);
         } else {
             spatial[index].push(objectInstance);
         }
@@ -439,10 +486,11 @@
                     let index = (+info[3]) * 50 + (+info[4]);
                     let spatial = register.byRoom[flagRoomData.room].spatial.flags;
                     if(!spatial) {
-                        spatial = register.byRoom[flagRoomData.room].spatial.flags = new Array(2500);
+                        spatial = register.byRoom[flagRoomData.room].spatial.flags = acquireSpatialArray(flagRoomData.room, 'flags');
                     }
                     if (spatial[index] === undefined) {
                         spatial[index] = [ flag ];
+                        markSpatialIndex(flagRoomData.room, 'flags', index);
                     } else {
                         spatial[index].push(flag);
                     }
@@ -463,6 +511,8 @@
         game.market = register.market = market.make(runtimeData, intents, register);
 
         _.extend(globals, jsonParse(jsonStringify(C)));
+
+        dropUnusedSpatialRooms(register.byRoom);
 
         return game;
     };
