@@ -38,9 +38,13 @@
     function addObjectToRegister(register, type, objectInstance, objectRaw) {
         register[type][objectInstance.id] = objectInstance;
         register.byRoom[objectRaw.room][type][objectInstance.id] = objectInstance;
-        let spatial = register.byRoom[objectRaw.room].spatial[type];
-        if(!spatial) {
+        let roomSpatial = register.byRoom[objectRaw.room].spatial;
+        if(!(type in roomSpatial)) {
             return;
+        }
+        let spatial = roomSpatial[type];
+        if(!spatial) {
+            spatial = roomSpatial[type] = new Array(2500);
         }
         let index = objectRaw.x * 50 + objectRaw.y;
         if (spatial[index] === undefined) {
@@ -120,12 +124,12 @@
                     'powerCreeps',
                     'ruins'
                 ].forEach((i) => {
-                    reg.spatial[i] = new Array(2500);
+                    reg.spatial[i] = undefined;
                 });
                 if(runtimeData.customObjectPrototypes) {
                     runtimeData.customObjectPrototypes.forEach(i => {
                         if(i.opts.lookConstant) {
-                            reg.spatial[i.opts.lookConstant] = new Array(2500);
+                            reg.spatial[i.opts.lookConstant] = undefined;
                         }
                     });
                 }
@@ -434,6 +438,9 @@
                     register.byRoom[flagRoomData.room].flags[id] = flag;
                     let index = (+info[3]) * 50 + (+info[4]);
                     let spatial = register.byRoom[flagRoomData.room].spatial.flags;
+                    if(!spatial) {
+                        spatial = register.byRoom[flagRoomData.room].spatial.flags = new Array(2500);
+                    }
                     if (spatial[index] === undefined) {
                         spatial[index] = [ flag ];
                     } else {
