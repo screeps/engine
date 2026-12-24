@@ -38,8 +38,11 @@
     function addObjectToRegister(register, type, objectInstance, objectRaw) {
         register[type][objectInstance.id] = objectInstance;
         register.byRoom[objectRaw.room][type][objectInstance.id] = objectInstance;
-        let index = objectRaw.x * 50 + objectRaw.y;
         let spatial = register.byRoom[objectRaw.room].spatial[type];
+        if(!spatial) {
+            return;
+        }
+        let index = objectRaw.x * 50 + objectRaw.y;
         if (spatial[index] === undefined) {
             spatial[index] = [ objectInstance ];
         } else {
@@ -101,11 +104,31 @@
             }
 
             if(spatial) {
-                var keys = Object.keys(reg);
                 reg.spatial = {};
-                keys.forEach((i) => {
+                // must be kept in sync with lookTypeSpatialRegisters in rooms' privateStore
+                [
+                    'creeps',
+                    'structures',
+                    'sources',
+                    'energy',
+                    'flags',
+                    'constructionSites',
+                    'minerals',
+                    'deposits',
+                    'tombstones',
+                    'nukes',
+                    'powerCreeps',
+                    'ruins'
+                ].forEach((i) => {
                     reg.spatial[i] = new Array(2500);
                 });
+                if(runtimeData.customObjectPrototypes) {
+                    runtimeData.customObjectPrototypes.forEach(i => {
+                        if(i.opts.lookConstant) {
+                            reg.spatial[i.opts.lookConstant] = new Array(2500);
+                        }
+                    });
+                }
             }
         }
 
