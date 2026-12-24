@@ -92,6 +92,22 @@ function buildGrid(activeNodeRooms, bounds) {
     return grid;
 }
 
+/**
+ * Packs the active nodes of a grid for the world map, one bit per cell: cell i is
+ * (bytes[i >> 3] >> (i & 7)) & 1.
+ * @param {{ids: Uint32Array}} grid Component grid.
+ * @returns {Uint8Array}
+ */
+function packActive(grid) {
+    const bytes = new Uint8Array(Math.ceil(grid.ids.length / 8));
+    for(let i = 0; i < grid.ids.length; i++) {
+        if(grid.ids[i]) {
+            bytes[i >> 3] |= 1 << (i & 7);
+        }
+    }
+    return bytes;
+}
+
 function endpoint(grid, roomName) {
     const pos = parseRoomName(roomName);
     if(!pos || !grid || cellIndex(grid, pos.x, pos.y) < 0) {
@@ -170,6 +186,7 @@ function isConnected(grid, roomName1, roomName2) {
 module.exports = {
     parseRoomName,
     buildGrid,
+    packActive,
     neighborComponents,
     connectionsFrom,
     isConnected

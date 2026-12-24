@@ -3,7 +3,8 @@ var q = require('q'),
     _ = require('lodash'),
     utils = require('./utils'),
     driver = utils.getDriver(),
-    config = require('./config');
+    config = require('./config'),
+    {packActive} = require('./terminal-network');
 
 var lastAccessibleRoomsUpdate = 0;
 var roomsQueue, usersQueue;
@@ -29,6 +30,16 @@ function loop() {
             stage = 'terminalConnectivity';
             driver.config.emit('mainLoopStage',stage);
             return q.when(driver.getGameTime()).then(gameTime => driver.getTerminalGrid(gameTime));
+        })
+        .then(grid => {
+            // The simulation driver has no grid.
+            if(!grid) {
+                return;
+            }
+            // Only the world map uses the saved grid, so a failure must not stop the tick.
+            const {time, x, y, width, height} = grid;
+            return q.fcall(() => driver.saveTerminalGrid({time, x, y, width, height, active: packActive(grid)}))
+                .catch(error => console.error('Error saving the terminal grid:', error));
         })
         .then(() => {
             stage = 'getUsers';
