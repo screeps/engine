@@ -74,6 +74,42 @@ function createExtension(direction) {
     return extension;
 }
 
+function createRampart(direction, data) {
+    const pos = neighbor(direction);
+    const rampart = _.merge({
+        _id: common.generateId(),
+        type: 'rampart',
+        room: 'E2S7',
+        user: OWNER,
+        x: pos.x,
+        y: pos.y,
+        hits: 1000,
+        hitsMax: 1000,
+        isPublic: false
+    }, data);
+    intents.scope.roomObjects[rampart._id] = rampart;
+    intents.scope.bulk.insert(rampart);
+    return rampart;
+}
+
+function createConstructionSite(direction, data) {
+    const pos = neighbor(direction);
+    const site = _.merge({
+        _id: common.generateId(),
+        type: 'constructionSite',
+        structureType: 'extension',
+        room: 'E2S7',
+        user: OWNER,
+        x: pos.x,
+        y: pos.y,
+        progress: 0,
+        progressTotal: 3000
+    }, data);
+    intents.scope.roomObjects[site._id] = site;
+    intents.scope.bulk.insert(site);
+    return site;
+}
+
 describe('_born-creep', () => {
     let scope, spawn, spawningCreep;
 
@@ -218,5 +254,73 @@ describe('_born-creep', () => {
         assert.strictEqual(spawningCreep.spawning, true);
         assert.strictEqual(spawningCreep.x, SPAWN_X);
         assert.strictEqual(spawningCreep.y, SPAWN_Y);
+    });
+
+    it('delays birth when a hostile private rampart blocks the preferred direction', () => {
+        spawn.spawning.directions = [1];
+        createRampart(1, { user: HOSTILE, isPublic: false });
+        movement.init(scope.roomObjects, scope.roomTerrain);
+
+        const result = bornCreep(spawn, spawningCreep, scope);
+
+        assert.strictEqual(result, false);
+        assert.strictEqual(spawningCreep.spawning, true);
+        assert.strictEqual(spawningCreep.x, SPAWN_X);
+        assert.strictEqual(spawningCreep.y, SPAWN_Y);
+    });
+
+    it('spawns onto an owned rampart', () => {
+        spawn.spawning.directions = [1];
+        createRampart(1);
+        movement.init(scope.roomObjects, scope.roomTerrain);
+
+        const result = bornCreep(spawn, spawningCreep, scope);
+
+        const expected = neighbor(1);
+        assert.strictEqual(result, true);
+        assert.strictEqual(spawningCreep.spawning, false);
+        assert.strictEqual(spawningCreep.x, expected.x);
+        assert.strictEqual(spawningCreep.y, expected.y);
+    });
+
+    it('spawns onto a public hostile rampart', () => {
+        spawn.spawning.directions = [1];
+        createRampart(1, { user: HOSTILE, isPublic: true });
+        movement.init(scope.roomObjects, scope.roomTerrain);
+
+        const result = bornCreep(spawn, spawningCreep, scope);
+
+        const expected = neighbor(1);
+        assert.strictEqual(result, true);
+        assert.strictEqual(spawningCreep.spawning, false);
+        assert.strictEqual(spawningCreep.x, expected.x);
+        assert.strictEqual(spawningCreep.y, expected.y);
+    });
+
+    it('delays birth when an owned unwalkable construction site blocks the preferred direction', () => {
+        spawn.spawning.directions = [1];
+        createConstructionSite(1);
+        movement.init(scope.roomObjects, scope.roomTerrain);
+
+        const result = bornCreep(spawn, spawningCreep, scope);
+
+        assert.strictEqual(result, false);
+        assert.strictEqual(spawningCreep.spawning, true);
+        assert.strictEqual(spawningCreep.x, SPAWN_X);
+        assert.strictEqual(spawningCreep.y, SPAWN_Y);
+    });
+
+    it('spawns onto an enemy unwalkable construction site', () => {
+        spawn.spawning.directions = [1];
+        createConstructionSite(1, { user: HOSTILE });
+        movement.init(scope.roomObjects, scope.roomTerrain);
+
+        const result = bornCreep(spawn, spawningCreep, scope);
+
+        const expected = neighbor(1);
+        assert.strictEqual(result, true);
+        assert.strictEqual(spawningCreep.spawning, false);
+        assert.strictEqual(spawningCreep.x, expected.x);
+        assert.strictEqual(spawningCreep.y, expected.y);
     });
 });
