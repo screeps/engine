@@ -157,27 +157,28 @@ exports.make = function(_runtimeData, _intents, _register, _globals) {
                 nuke: register.byRoom[id].nukes,
                 powerCreep: register.byRoom[id].powerCreeps
             },
+            spatial: register.byRoom[id].spatial,
             lookTypeSpatialRegisters: {
-                creep: register.byRoom[id].spatial.creeps,
-                energy: register.byRoom[id].spatial.energy,
-                resource: register.byRoom[id].spatial.energy,
-                source: register.byRoom[id].spatial.sources,
-                mineral: register.byRoom[id].spatial.minerals,
-                deposit: register.byRoom[id].spatial.deposits,
-                structure: register.byRoom[id].spatial.structures,
-                flag: register.byRoom[id].spatial.flags,
-                constructionSite: register.byRoom[id].spatial.constructionSites,
-                tombstone: register.byRoom[id].spatial.tombstones,
-                ruin: register.byRoom[id].spatial.ruins,
-                nuke: register.byRoom[id].spatial.nukes,
-                powerCreep: register.byRoom[id].spatial.powerCreeps
+                creep: 'creeps',
+                energy: 'energy',
+                resource: 'energy',
+                source: 'sources',
+                mineral: 'minerals',
+                deposit: 'deposits',
+                structure: 'structures',
+                flag: 'flags',
+                constructionSite: 'constructionSites',
+                tombstone: 'tombstones',
+                ruin: 'ruins',
+                nuke: 'nukes',
+                powerCreep: 'powerCreeps'
             }
         };
         if(runtimeData.customObjectPrototypes) {
             runtimeData.customObjectPrototypes.forEach(i => {
                 if(i.opts.lookConstant) {
                     privateStore[id].lookTypeRegisters[i.opts.lookConstant] = register.byRoom[id][i.opts.lookConstant];
-                    privateStore[id].lookTypeSpatialRegisters[i.opts.lookConstant] = register.byRoom[id].spatial[i.opts.lookConstant];
+                    privateStore[id].lookTypeSpatialRegisters[i.opts.lookConstant] = i.opts.lookConstant;
                 }
             });
         }
@@ -345,7 +346,8 @@ exports.make = function(_runtimeData, _intents, _register, _globals) {
             throw new Error('look coords are out of bounds');
         }
 
-        var typeResult = privateStore[id].lookTypeSpatialRegisters[typeName][x * 50 + y];
+        var typeSpatial = privateStore[id].spatial[privateStore[id].lookTypeSpatialRegisters[typeName]];
+        var typeResult = typeSpatial && typeSpatial[x * 50 + y];
         if(typeResult) {
             if(outArray) {
                 typeResult.forEach((i) => {
